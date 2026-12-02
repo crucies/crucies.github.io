@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ubicación compartida — miacaes</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #0f172a;
+      color: #f8fafc;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 20px;
+      padding: 28px 24px;
+      max-width: 400px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.35);
+    }
+    .pin {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: rgba(56, 189, 248, 0.15);
+      color: #38bdf8;
+      font-size: 28px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 14px;
+    }
+    h1 { font-size: 20px; font-weight: 700; margin-bottom: 6px; }
+    .desc { color: #94a3b8; font-size: 14px; margin-bottom: 8px; }
+    .coords {
+      font-family: monospace;
+      font-size: 12px;
+      color: #64748b;
+      margin-bottom: 22px;
+    }
+    .btn {
+      display: block;
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 600;
+      text-decoration: none;
+      margin-bottom: 10px;
+      transition: opacity 0.15s ease;
+    }
+    .btn:active { opacity: 0.85; }
+    .btn-primary { background: #0284c7; color: #ffffff; }
+    .btn-secondary {
+      background: transparent;
+      color: #cbd5e1;
+      border: 1px solid #475569;
+      margin-bottom: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="pin">📍</div>
+    <h1 id="placeTitle">Ubicación compartida</h1>
+    <p class="desc" id="placeDesc">Abriendo en miacaes...</p>
+    <p class="coords" id="placeCoords"></p>
+    <a id="btnApp" class="btn btn-primary" href="#">Abrir en miacaes</a>
+    <a id="btnMaps" class="btn btn-secondary" href="https://www.google.com/maps">Ver en Google Maps</a>
+  </div>
+
+  <script>
+    (function () {
+      const qs = window.location.search || '';
+      const params = new URLSearchParams(qs);
+      const INVISIBLE = /[\u0000-\u001F\u007F-\u009F\u200B-\u200F\u2028\u2029\u202A-\u202E\u2060-\u2064\u2066-\u2069\uFEFF]/g;
+      const clean = function (v, max) {
+        return Array.from((v || '').replace(INVISIBLE, ' ').replace(/\s+/g, ' ').trim()).slice(0, max).join('');
+      };
+      const toCoord = function (v, limit) {
+        const n = parseFloat((v || '').trim().replace(',', '.'));
+        return (isFinite(n) && Math.abs(n) <= limit) ? n.toFixed(6) : '';
+      };
+      const lat = toCoord(params.get('lat'), 90);
+      const lng = toCoord(params.get('lng'), 180);
+      const title = clean(params.get('title'), 80);
+      const desc = clean(params.get('desc'), 200);
+
+      if (title) document.getElementById('placeTitle').textContent = title;
+      if (desc) document.getElementById('placeDesc').textContent = desc;
+      if (lat && lng) document.getElementById('placeCoords').textContent = lat + ', ' + lng;
+
+      const mapsUrl = (lat && lng)
+        ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(lat + ',' + lng)
+        : 'https://www.google.com/maps';
+
+      document.getElementById('btnMaps').href = mapsUrl;
+
+      if (!lat || !lng) {
+        document.getElementById('btnApp').style.display = 'none';
+        document.getElementById('placeDesc').textContent = 'Enlace de ubicación general';
+        return;
+      }
+
+      const isAndroid = /Android/i.test(navigator.userAgent || '');
+      // Reenviar a la app solo parámetros conocidos y ya saneados (nunca la query cruda).
+      const safeParams = new URLSearchParams({ title: title, lat: lat, lng: lng });
+      const fullDesc = clean(params.get('desc'), 500);
+      const cat = clean(params.get('cat'), 40);
+      if (fullDesc) safeParams.set('desc', fullDesc);
+      if (cat) safeParams.set('cat', cat);
+      const safeQs = '?' + safeParams.toString();
+      const customSchemeUrl = 'miacaes://share' + safeQs;
+      const androidIntentUrl =
+        'intent://share' + safeQs +
+        '#Intent;scheme=miacaes;package=com.richardkai.miacaes;S.browser_fallback_url=' +
+        encodeURIComponent(mapsUrl) + ';end';
+
+      const appTargetUrl = isAndroid ? androidIntentUrl : customSchemeUrl;
+      document.getElementById('btnApp').href = appTargetUrl;
+
+      if (isAndroid) {
+        window.location.replace(androidIntentUrl);
+      } else {
+        window.location.href = customSchemeUrl;
+        setTimeout(function () {
+          if (!document.hidden) window.location.replace(mapsUrl);
+        }, 1600);
+      }
+    })();
+  </script>
+</body>
+</html>

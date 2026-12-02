@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Enlaces de Aplicaciones Móviles</title>
+  <script>
+    (function () {
+      const qs = window.location.search || '';
+      const params = new URLSearchParams(qs);
+      if (params.get('lat') && params.get('lng')) {
+        window.location.replace('./miacaes-link/' + qs);
+      }
+    })();
+  </script>
+</head>
+<body style="font-family:sans-serif;text-align:center;padding:48px 24px;background:#0f172a;color:#e2e8f0;">
+  <h2>Servicio de Enlaces Inteligentes</h2>
+  <p style="color:#94a3b8;">Puente de redirección activo.</p>
+</body>
+</html>

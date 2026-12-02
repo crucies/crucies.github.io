@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.richardkai.miacaes",
+      "sha256_cert_fingerprints": [
+        "D2:C0:F7:1E:FE:34:DD:46:0C:7F:39:A3:12:F1:2F:E6:1B:E9:F0:EB:80:54:76:A7:3E:79:7B:AF:92:C6:E3:D1"
+      ]
+    }
+  }
+]
